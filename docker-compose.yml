@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_USER: ${PSQL_USER:-postgres}
+      POSTGRES_PASSWORD: ${PSQL_PASSWORD:-postgres}
+      POSTGRES_DB: ${PSQL_DB:-moe_memory}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pg_sandbox_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PSQL_USER:-postgres} -d ${PSQL_DB:-moe_memory}"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+
+  falkordb:
+    image: falkordb/falkordb:latest
+    ports:
+      - "6380:6379"
+    volumes:
+      - falkor_sandbox_data:/data
+
+  kernel-sandbox:
+    image: python:3.12-slim
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    environment:
+      MOE_REPO_ROOT: /workspace
+      PSQL_HOST: postgres
+      PSQL_PORT: "5432"
+      PSQL_USER: ${PSQL_USER:-postgres}
+      PSQL_PASSWORD: ${PSQL_PASSWORD:-postgres}
+      PSQL_DB: ${PSQL_DB:-moe_memory}
+      FALKOR_HOST: falkordb
+      FALKOR_PORT: "6379"
+      OLLAMA_HOST: ${OLLAMA_HOST:-host.docker.internal:11434}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      falkordb:
+        condition: service_started
+    command: >
+      bash -c "pip install --quiet --root-user-action=ignore -e . &&
+               PYTHONPATH=src python scripts/bootstrap_check.py &&
+               tail -f /dev/null"
+
+volumes:
+  pg_sandbox_data:
+  falkor_sandbox_data:

@@ -1,0 +1,25 @@
+# Python & uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Local secrets & transient snapshots
+.env
+exports/
+example/
+.DS_Store
+
+# Model weights & local checkpoints
+models/
+adapters/
+*.safetensors
+*.gguf
+
+# Files generated during textbook training
+business_example.md
+safety_stock_inventory_management.md
+lesson_plan_example.md
+dissolved_oxygen_water_quality.md

@@ -1,0 +1,22 @@
+[project]
+name = "moe-bootstraps"
+version = "0.1.0"
+description = "Self-inspecting Level 0 Mixture-of-Experts kernel with dual-store memory, deterministic verification, and influence attribution."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "falkordb>=1.8.0",
+    "numpy>=2.0.0",
+    "ollama>=0.6.0",
+    "pgvector>=0.3.0",
+    "psycopg[binary]>=3.2.0",
+    "pydantic>=2.10.0",
+    "sqlalchemy>=2.0.36",
+]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
